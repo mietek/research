@@ -167,11 +167,11 @@ mutual
 
   ᴮlem₂ : ∀ {A} → (d : CH.⊢ A)
          → ᴺ⌊ π₁ (ch→chs d) ⌋ ≡ π₁ (chᴿ→chsᴿ CH.ᴿ⌊ d ⌋)
-  ᴮlem₂ (CH.app d₁ d₂) rewrite ᴮlem₂ d₂ | ᴮlem₃ d₁ d₂ = cong suc refl
+  ᴮlem₂ (CH.app d₁ d₂) rewrite ᴮlem₃ d₁ d₂ = cong suc refl
   ᴮlem₂ CH.ci          = refl
   ᴮlem₂ CH.ck          = refl
   ᴮlem₂ CH.cs          = refl
-  ᴮlem₂ (CH.box d)     rewrite ᴮlem₂ d | ᴮlem₁ d = refl
+  ᴮlem₂ (CH.box d)     rewrite ᴮlem₁ d = refl
   ᴮlem₂ CH.cdist       = refl
   ᴮlem₂ CH.cup         = refl
   ᴮlem₂ CH.cdown       = refl
