@@ -15,7 +15,6 @@ open import A201801.STLCStandardTerms
 --------------------------------------------------------------------------------
 
 
-infix 3 ⊢_⦂_valid[_]
 data ⊢_⦂_valid[_] : ∀ {g} → Term g → Type → Types g → Set
   where
     var : ∀ {A g I} → {Γ : Types g}
@@ -31,7 +30,6 @@ data ⊢_⦂_valid[_] : ∀ {g} → Term g → Type → Types g → Set
                         → ⊢ APP M N ⦂ B valid[ Γ ]
 
 
-infix 3 ⊢_⦂_allvalid[_]
 ⊢_⦂_allvalid[_] : ∀ {g n} → Terms g n → Types n → Types g → Set
 ⊢ τ ⦂ Ξ allvalid[ Γ ] = All (\ { (M , A) → ⊢ M ⦂ A valid[ Γ ] }) (zip τ Ξ)
 

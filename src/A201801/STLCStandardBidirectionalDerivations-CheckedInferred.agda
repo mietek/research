@@ -13,7 +13,6 @@ open import A201801.STLCStandardBidirectionalTerms-CheckedInferred
 
 
 mutual
-  infix 3 ⊢_≪_checked[_]
   data ⊢_≪_checked[_] : ∀ {g} → Termₗ g → Type → Types g → Set
     where
       lam : ∀ {A B g M} → {Γ : Types g}
@@ -24,7 +23,6 @@ mutual
                       → ⊢ M ≫ A inferred[ Γ ]
                       → ⊢ INF M ≪ A checked[ Γ ]
 
-  infix 3 ⊢_≫_inferred[_]
   data ⊢_≫_inferred[_] : ∀ {g} → Termᵣ g → Type → Types g → Set
     where
       var : ∀ {A g I} → {Γ : Types g}

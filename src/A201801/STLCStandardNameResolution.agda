@@ -30,7 +30,6 @@ mutual
 
 
 mutual
-  infix 3 ⊢_≫_tocheck[_]
   data ⊢_≫_tocheck[_] : ∀ {g} → RawTermₗ → Termₗ g → Names g → Set
     where
       lam : ∀ {x g P M} → {Γ : Names g}
@@ -41,7 +40,6 @@ mutual
                       → ⊢ P ≫ M toinfer[ Γ ]
                       → ⊢ INF P ≫ INF M tocheck[ Γ ]
 
-  infix 3 ⊢_≫_toinfer[_]
   data ⊢_≫_toinfer[_] : ∀ {g} → RawTermᵣ → Termᵣ g → Names g → Set
     where
       vz : ∀ {x g} → {Γ : Names g}
