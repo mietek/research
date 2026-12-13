@@ -81,21 +81,15 @@ module Lem-5-8-2 where
   rev-lam* p ε               = ε
   rev-lam* p (lam p′ r ◅ rs) = r ◅ rev-lam* (hnf-⇒ r) rs
 
-  -- TODO: fix later
-  {-# TERMINATING #-}
   ¬lam⇒*var : ∀ {n s} {e : Tm (suc n)} {s′ x} → ¬ (lam s e ⇒* var s′ x)
-  ¬lam⇒*var = λ { (lam p r ◅ rs)  → rs ↯ ¬lam⇒*var }
+  ¬lam⇒*var = λ { (lam p r ◅ rs)  → ¬lam⇒*var rs }
 
-  -- TODO: fix later
-  {-# TERMINATING #-}
   ¬lam-s⇒*lam-s′ : ∀ {n s} {e : Tm (suc n)} {s′ e′} → s ≢ s′ → ¬ (lam s e ⇒* lam s′ e′)
   ¬lam-s⇒*lam-s′ s≢s′ = λ { ε              → refl ↯ s≢s′
-                           ; (lam p r ◅ rs) → rs ↯ ¬lam-s⇒*lam-s′ s≢s′ }
+                           ; (lam p r ◅ rs) → ¬lam-s⇒*lam-s′ s≢s′ rs }
 
-  -- TODO: fix later
-  {-# TERMINATING #-}
   ¬lam⇒*app : ∀ {n s} {e : Tm (suc n)} {e₁ e₂} → ¬ (lam s e ⇒* app e₁ e₂)
-  ¬lam⇒*app = λ { (lam p r ◅ rs)  → rs ↯ ¬lam⇒*app }
+  ¬lam⇒*app = λ { (lam p r ◅ rs)  → ¬lam⇒*app rs }
 
   rev-app₂* : ∀ {n i} {e₁ e₂ : Tm n} {e′} →
               NANF e₁ → HNF e₂ → app e₁ e₂ ⇒*⟨ i ⟩ e′ → NF e′ →

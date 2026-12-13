@@ -101,15 +101,12 @@ module DerivedEquipment (_⇒_ : ∀ {n} → Rel₀ (Tm n)) where
   cor-conf-⇒ det (r ◅ rs) (r′ ◅ rs′) with det r r′
   ... | refl                          = cor-conf-⇒ det rs rs′
 
-  -- TODO: fix later
-  {-# TERMINATING #-}
-  -- Determinism of evaluation to NRF, as a corollary of determinism of small-step reduction
+  -- Determinism of evaluation to NRF, as a corollary of confluence of small-step reduction
   cor-det-⇓-nrf : Binary.Deterministic _⇒_ → Binary.Deterministic _⇓[ NRF ]_
-  cor-det-⇓-nrf det (ε        , p) (ε          , p′) = refl
-  cor-det-⇓-nrf det (ε        , p) ((r′ ◅ rs′) , p′) = r′ ↯ p
-  cor-det-⇓-nrf det ((r ◅ rs) , p) (ε          , p′) = r ↯ p′
-  cor-det-⇓-nrf det ((r ◅ rs) , p) ((r′ ◅ rs′) , p′) with det r r′
-  ... | refl                                         = cor-det-⇓-nrf det (rs , p) (rs′ , p′)
+  cor-det-⇓-nrf det (rs , p) (rs′ , p′) with cor-conf-⇒ det rs rs′
+  ... | _ , ε     , ε                   = refl
+  ... | _ , r ◅ _ , _                   = r ↯ p
+  ... | _ , ε     , r′ ◅ _              = r′ ↯ p′
 
 
 ---------------------------------------------------------------------------------------------------------------
