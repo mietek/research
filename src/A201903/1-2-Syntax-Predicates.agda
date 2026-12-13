@@ -201,6 +201,9 @@ uniq-hnf {e = lam _ _} (lam p)  (hnf ())
 uniq-hnf {e = lam _ _} (hnf ()) p′
 uniq-hnf {e = app _ _} (hnf p)  (hnf p′) = hnf & uniq-naxnf p p′
 
+uniq-¬hnf : Unique (¬_ ∘ HNF)
+uniq-¬hnf _ _ = refl
+
 naxnf←hnf : ∀ {n} {e : Tm n} → HNF e → NA e → NAXNF e
 naxnf←hnf (lam p) ()
 naxnf←hnf (hnf p) p′ = p
@@ -235,6 +238,9 @@ uniq-whnf {e = lam _ _} lam       (whnf ())
 uniq-whnf {e = lam _ _} (whnf ()) p′
 uniq-whnf {e = app _ _} (whnf p)  (whnf p′) = whnf & uniq-naxnf p p′
 
+uniq-¬whnf : Unique (¬_ ∘ WHNF)
+uniq-¬whnf _ _ = refl
+
 naxnf←whnf : ∀ {n} {e : Tm n} → WHNF e → NA e → NAXNF e
 naxnf←whnf lam      ()
 naxnf←whnf (whnf p) p′ = p
@@ -253,22 +259,6 @@ whnf? (lam s e)   = yes lam
 whnf? (app e₁ e₂) with naxnf? e₁
 ... | no ¬p₁      = no λ { (whnf (app p₁)) → ¬p₁ p₁ }
 ... | yes p₁      = yes (whnf (app p₁))
-
-
----------------------------------------------------------------------------------------------------------------
---
--- TODO: Replace all negative constraints in small-step rules with first-order representations?
-
-module _ where
-  private
-    postulate
-      funext : ∀ {a b} → Extensionality a b
-
-  uniq-¬hnf : ∀ {n} {e : Tm n} (¬p ¬p′ : ¬ HNF e) → ¬p ≡ ¬p′
-  uniq-¬hnf ¬p ¬p′ = funext λ p → p ↯ ¬p
-
-  uniq-¬whnf : ∀ {n} {e : Tm n} (¬p ¬p′ : ¬ WHNF e) → ¬p ≡ ¬p′
-  uniq-¬whnf ¬p ¬p′ = funext λ p → p ↯ ¬p
 
 
 ---------------------------------------------------------------------------------------------------------------
