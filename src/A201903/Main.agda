@@ -43,7 +43,7 @@ sequence (a ∷ as) = do x ← ♯ a
 
 sequence′ : ∀ {a} {A : Set a} → Cocolist (IO A) → IO (Lift a ⊤)
 sequence′ []       = return _
-sequence′ (-∷ as)  = do _ ← ♯ sequence (as .force)
+sequence′ (-∷ as)  = do _ ← ♯ sequence′ (as .force)
                         ♯ return _
 sequence′ (a ∷ as) = do _ ← ♯ a
                         ♯ (do _ ← ♯ sequence′ (as .force)
