@@ -79,7 +79,7 @@ rev-applam p₂ (applam p₂′)  = refl , applam & uniq-nf p₂′ p₂
 rev-applam p₂ (cbv-app₁ ())
 rev-applam p₂ (app₁ () r₁)
 rev-applam p₂ (app₂ₐ r₂)    = r₂ ↯ nrf←nf p₂
-rev-applam p₂ (app₂ p₁ r₂)  = r₂ ↯ nrf←nf p₂
+rev-applam p₂ (app₂ () r₂)
 
 rev-app₂ₐ : ∀ {n s} {e₁ : Tm (suc n)} {e₂ : Tm n} {e′} →
             (r : app (lam s e₁) e₂ ⇒ e′) →
@@ -132,7 +132,7 @@ det-⇒ (applam p₂)   (applam p₂′)   = refl
 det-⇒ (applam p₂)   (cbv-app₁ ())
 det-⇒ (applam p₂)   (app₁ () r₁′)
 det-⇒ (applam p₂)   (app₂ₐ r₂′)    = r₂′ ↯ nrf←nf p₂
-det-⇒ (applam p₂)   (app₂ p₁′ r₂′) = r₂′ ↯ nrf←nf p₂
+det-⇒ (applam p₂)   (app₂ () r₂′)
 det-⇒ (lam r)       (lam r′)       = lam & refl ⊗ det-⇒ r r′
 det-⇒ (cbv-app₁ ()) (applam p₂′)
 det-⇒ (cbv-app₁ r₁) (cbv-app₁ r₁′) = app & CBV.det-⇒ r₁ r₁′ ⊗ refl
@@ -144,7 +144,7 @@ det-⇒ (app₁ p₁ r₁)  (cbv-app₁ r₁′) = r₁′ ↯ CBV.nrf←nawnf p
 det-⇒ (app₁ p₁ r₁)  (app₁ p₁′ r₁′) = app & det-⇒ r₁ r₁′ ⊗ refl
 det-⇒ (app₁ () r₁)  (app₂ₐ r₂′)
 det-⇒ (app₁ p₁ r₁)  (app₂ p₁′ r₂′) = r₁ ↯ nrf←nanf p₁′
-det-⇒ (app₂ p₁ r₂)  (applam p₂′)   = r₂ ↯ nrf←nf p₂′
+det-⇒ (app₂ () r₂)  (applam p₂′)
 det-⇒ (app₂ p₁ r₂)  (cbv-app₁ r₁′) = r₁′ ↯ CBV.nrf←nawnf (nawnf←nanf p₁)
 det-⇒ (app₂ p₁ r₂)  (app₁ p₁′ r₁′) = r₁′ ↯ nrf←nanf p₁
 det-⇒ (app₂ () r₂)  (app₂ₐ r₂′)
