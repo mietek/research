@@ -4,15 +4,6 @@
 
 module A201903.0-1-Prelude where
 
-open import Axiom.Extensionality.Propositional public
-  using (Extensionality)
-
-open import Codata.Musical.Costring public
-  using (Costring)
-
-open import Codata.Musical.Notation public
-  using (♯_ ; ♭)
-
 open import Data.Char public
   using (Char)
 

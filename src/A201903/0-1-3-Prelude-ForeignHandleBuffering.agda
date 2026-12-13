@@ -7,6 +7,7 @@
 module A201903.0-1-3-Prelude-ForeignHandleBuffering where
 
 open import A201903.0-1-Prelude
+open import Codata.Musical.Notation using (♯_)
 import IO.Primitive.Core as Prim
 open import IO using (IO) renaming (bind to _>>=_)
 
