@@ -36,7 +36,7 @@ module Lem-5-5-1 where
   ¬lam⇒*var = λ { (lam r ◅ rs) → ¬lam⇒*var rs }
 
   ¬lam-s⇒*lam-s′ : ∀ {n s} {e : Tm (suc n)} {s′ e′} → s ≢ s′ → ¬ (lam s e ⇒* lam s′ e′)
-  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε            → refl ↯ s≢s′
+  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε            → s≢s′ refl
                            ; (lam r ◅ rs) → ¬lam-s⇒*lam-s′ s≢s′ rs }
 
   ¬lam⇒*app : ∀ {n s} {e : Tm (suc n)} {e₁ e₂} → ¬ (lam s e ⇒* app e₁ e₂)

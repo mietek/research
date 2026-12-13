@@ -76,10 +76,10 @@ hnf←nrf p        with rf? _
 nrf←naxnf : ∀ {n} {e : Tm n} → NAXNF e → NRF e
 nrf←naxnf var      = λ ()
 nrf←naxnf (app p₁) = λ { (applam)      → case p₁ of λ ()
-                        ; (app₁ p₁′ r₁) → r₁ ↯ nrf←naxnf p₁ }
+                        ; (app₁ p₁′ r₁) → nrf←naxnf p₁ r₁ }
 
 nrf←hnf : ∀ {n} {e : Tm n} → HNF e → NRF e
-nrf←hnf (lam p) = λ { (lam r) → r ↯ nrf←hnf p }
+nrf←hnf (lam p) = λ { (lam r) → nrf←hnf p r }
 nrf←hnf (hnf p) = nrf←naxnf p
 
 

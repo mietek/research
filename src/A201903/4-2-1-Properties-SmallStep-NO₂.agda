@@ -25,7 +25,7 @@ rf? e           with CBN.rf? e
 ...             | CBN.yës (_ , r)         = cbn-yës (_ , r)
 rf? (var s x)   | CBN.nö _                = nö (nf var)
 rf? (lam s e)   | CBN.nö _                with rf? e
-... | cbn-yës (_ , r)                     = yës lam (_ , cbn-lam (λ p′ → r ↯ CBN.nrf←whnf p′) r)
+... | cbn-yës (_ , r)                     = yës lam (_ , cbn-lam (λ p′ → CBN.nrf←whnf p′ r) r)
 ... | yës p (_ , r)                       = yës lam (_ , lam p r)
 ... | nö p                                = nö (lam p)
 rf? (app e₁ e₂) | CBN.nö (whnf (app p₁))  with rf? e₁ | rf? e₂
@@ -33,7 +33,7 @@ rf? (app e₁ e₂) | CBN.nö (whnf (app p₁))  with rf? e₁ | rf? e₂
 ... | yës p₁′ (_ , r₁) | _                = yës (whnf (app p₁)) (_ , app₁ p₁ r₁)
 ... | nö (lam p₁′)     | _                = cbn-yës (_ , CBN.applam)
 ... | nö (nf p₁′)      | cbn-yës (_ , r₂) = yës (whnf (app p₁))
-                                                (_ , cbn-app₂ p₁′ (λ p₂′ → r₂ ↯ CBN.nrf←whnf p₂′) r₂)
+                                                (_ , cbn-app₂ p₁′ (λ p₂ → CBN.nrf←whnf p₂ r₂) r₂)
 ... | nö (nf p₁′)      | yës p₂ (_ , r₂)  = yës (whnf (app p₁)) (_ , app₂ p₁′ p₂ r₂)
 ... | nö (nf p₁′)      | nö p₂            = nö (nf (app p₁′ p₂))
 
@@ -53,25 +53,25 @@ nrf←cbn-rf (_ , r) = λ { (cbn-lam ¬p r′)      → case r of λ ()
                         ; (lam p r′)           → case r of λ ()
                         ; (app₁ p₁ r₁)         → case r of
                             λ { CBN.applam       → case p₁ of λ ()
-                              ; (CBN.app₁ r₁′)   → r₁′ ↯ CBN.nrf←naxnf p₁ }
+                              ; (CBN.app₁ r₁′)   → CBN.nrf←naxnf p₁ r₁′ }
                         ; (cbn-app₂ p₁ ¬p₂ r₂) → case r of
                             λ { CBN.applam       → case p₁ of λ ()
-                              ; (CBN.app₁ r₁′)   → r₁′ ↯ CBN.nrf←naxnf (naxnf←nanf p₁) }
+                              ; (CBN.app₁ r₁′)   → CBN.nrf←naxnf (naxnf←nanf p₁) r₁′ }
                         ; (app₂ p₁ p₂ r₂)      → case r of
                             λ { CBN.applam       → case p₁ of λ ()
-                              ; (CBN.app₁ r₁′)   → r₁′ ↯ CBN.nrf←naxnf (naxnf←nanf p₁) } }
+                              ; (CBN.app₁ r₁′)   → CBN.nrf←naxnf (naxnf←nanf p₁) r₁′ } }
 
 mutual
   nrf←nf : ∀ {n} {e : Tm n} → NF e → NRF e
-  nrf←nf (lam p) = λ { (cbn-lam ¬p r) → whnf←nf p ↯ ¬p
-                      ; (lam p′ r)     → r ↯ nrf←nf p }
+  nrf←nf (lam p) = λ { (cbn-lam ¬p r) → ¬p (whnf←nf p)
+                      ; (lam p′ r)     → nrf←nf p r }
   nrf←nf (nf p)  = nrf←nanf p
 
   nrf←nanf : ∀ {n} {e : Tm n} → NANF e → NRF e
   nrf←nanf var         = λ ()
-  nrf←nanf (app p₁ p₂) = λ { (app₁ p₁′ r₁)         → r₁ ↯ nrf←nanf p₁
-                            ; (cbn-app₂ p₁′ ¬p₂ r₂) → r₂ ↯ CBN.nrf←whnf (whnf←nf p₂)
-                            ; (app₂ p₁′ p₂′ r₂)     → r₂ ↯ nrf←nf p₂ }
+  nrf←nanf (app p₁ p₂) = λ { (app₁ p₁′ r₁)         → nrf←nanf p₁ r₁
+                            ; (cbn-app₂ p₁′ ¬p₂ r₂) → ¬p₂ (whnf←nf p₂)
+                            ; (app₂ p₁′ p₂′ r₂)     → nrf←nf p₂ r₂ }
 
 
 ---------------------------------------------------------------------------------------------------------------

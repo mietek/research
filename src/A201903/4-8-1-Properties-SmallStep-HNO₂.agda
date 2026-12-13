@@ -34,7 +34,7 @@ rf? (app e₁ e₂) | HS.nö (hnf (app p₁))   with rf? e₁ | rf? e₂
 ... | yës p₁′ (_ , r₁) | _               = yës (hnf (app p₁)) (_ , app₁ p₁ r₁)
 ... | nö (lam p₁′)     | _               = case p₁ of λ ()
 ... | nö (nf p₁′)      | hs-yës (_ , r₂) = yës (hnf (app p₁))
-                                               (_ , hs-app₂ p₁′ (λ p₂′ → r₂ ↯ HS.nrf←hnf p₂′) r₂)
+                                               (_ , hs-app₂ p₁′ (HS.rev-¬hnf-⇒ r₂) r₂)
 ... | nö (nf p₁′)      | yës p₂ (_ , r₂) = yës (hnf (app p₁)) (_ , app₂ p₁′ p₂ r₂)
 ... | nö (nf p₁′)      | nö p₂           = nö (nf (app p₁′ p₂))
 
@@ -51,27 +51,27 @@ hs-rf|nf←nrf p      with rf? _
 
 nrf←hs-rf : ∀ {n} {e : Tm n} → HS.RF e → NRF e
 nrf←hs-rf (_ , r) = λ { (lam p r′)          → case r of
-                           λ { (HS.lam r″)     → r″ ↯ HS.nrf←hnf p }
+                           λ { (HS.lam r″)     → HS.nrf←hnf p r″ }
                        ; (app₁ p₁ r₁)        → case r of
                            λ { (HS.applam p₁′) → case p₁ of λ ()
-                             ; (HS.app₁ r₁′)   → r₁′ ↯ HS.nrf←naxnf p₁ }
+                             ; (HS.app₁ r₁′)   → HS.nrf←naxnf p₁ r₁′ }
                        ; (hs-app₂ p₁ ¬p₂ r₂) → case r of
                            λ { (HS.applam p₁′) → case p₁ of λ ()
-                             ; (HS.app₁ r₁′)   → r₁′ ↯ HS.nrf←naxnf (naxnf←nanf p₁) }
+                             ; (HS.app₁ r₁′)   → HS.nrf←naxnf (naxnf←nanf p₁) r₁′ }
                        ; (app₂ p₁ p₂ r₂)     → case r of
                            λ { (HS.applam p₁′) → case p₁ of λ ()
-                             ; (HS.app₁ r₁′)   → r₁′ ↯ HS.nrf←naxnf (naxnf←nanf p₁) } }
+                             ; (HS.app₁ r₁′)   → HS.nrf←naxnf (naxnf←nanf p₁) r₁′ } }
 
 mutual
   nrf←nf : ∀ {n} {e : Tm n} → NF e → NRF e
-  nrf←nf (lam p) = λ { (lam p′ r) → r ↯ nrf←nf p }
+  nrf←nf (lam p) = λ { (lam p′ r) → nrf←nf p r }
   nrf←nf (nf p)  = nrf←nanf p
 
   nrf←nanf : ∀ {n} {e : Tm n} → NANF e → NRF e
   nrf←nanf var         = λ ()
-  nrf←nanf (app p₁ p₂) = λ { (app₁ p₁′ r₁)        → r₁ ↯ nrf←nanf p₁
-                            ; (hs-app₂ p₁′ ¬p₂ r₂) → r₂ ↯ HS.nrf←hnf (hnf←nf p₂)
-                            ; (app₂ p₁′ p₂′ r₂)    → r₂ ↯ nrf←nf p₂ }
+  nrf←nanf (app p₁ p₂) = λ { (app₁ p₁′ r₁)        → nrf←nanf p₁ r₁
+                            ; (hs-app₂ p₁′ ¬p₂ r₂) → ¬p₂ (hnf←nf p₂)
+                            ; (app₂ p₁′ p₂′ r₂)    → nrf←nf p₂ r₂ }
 
 
 ---------------------------------------------------------------------------------------------------------------

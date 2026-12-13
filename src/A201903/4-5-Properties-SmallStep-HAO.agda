@@ -55,16 +55,16 @@ nf←nrf p         with rf? _
 
 mutual
   nrf←nf : ∀ {n} {e : Tm n} → NF e → NRF e
-  nrf←nf (lam p) = λ { (lam r) → r ↯ nrf←nf p }
+  nrf←nf (lam p) = λ { (lam r) → nrf←nf p r }
   nrf←nf (nf p)  = nrf←nanf p
 
   nrf←nanf : ∀ {n} {e : Tm n} → NANF e → NRF e
   nrf←nanf var         = λ ()
   nrf←nanf (app p₁ p₂) = λ { (applam p₂′)  → case p₁ of λ ()
-                            ; (cbv-app₁ r₁) → r₁ ↯ CBV.nrf←wnf (wnf←nf (nf p₁))
-                            ; (app₁ p₁′ r₁) → r₁ ↯ nrf←nanf p₁
-                            ; (app₂ₐ r₂)    → r₂ ↯ nrf←nf p₂
-                            ; (app₂ p₁′ r₂) → r₂ ↯ nrf←nf p₂ }
+                            ; (cbv-app₁ r₁) → CBV.nrf←wnf (wnf←nf (nf p₁)) r₁
+                            ; (app₁ p₁′ r₁) → nrf←nanf p₁ r₁
+                            ; (app₂ₐ r₂)    → case p₁ of λ ()
+                            ; (app₂ p₁′ r₂) → nrf←nf p₂ r₂ }
 
 
 ---------------------------------------------------------------------------------------------------------------

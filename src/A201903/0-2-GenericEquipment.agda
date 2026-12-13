@@ -45,10 +45,10 @@ module DerivedEquipment (_⇒_ : ∀ {n} → Rel₀ (Tm n)) where
   NRF e = ∀ {e′} → ¬ (e ⇒ e′)
 
   ¬rf←nrf : ∀ {n} {e : Tm n} → NRF e → ¬ RF e
-  ¬rf←nrf p = λ { (_ , r) → r ↯ p }
+  ¬rf←nrf p = λ { (_ , r) → p r }
 
   nrf←¬rf : ∀ {n} {e : Tm n} → ¬ RF e → NRF e
-  nrf←¬rf p = λ r → (_ , r) ↯ p
+  nrf←¬rf p = λ r → p (_ , r)
 
   -- Iterated small-step reduction, indexed by size
   _⇒*⟨_⟩_ : ∀ {n} → Tm n → Size → Tm n → Set

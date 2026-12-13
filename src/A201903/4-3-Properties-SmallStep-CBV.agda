@@ -56,8 +56,8 @@ mutual
   nrf←nawnf : ∀ {n} {e : Tm n} → NAWNF e → NRF e
   nrf←nawnf var         = λ ()
   nrf←nawnf (app p₁ p₂) = λ { (applam p₂′)   → case p₁ of λ ()
-                             ; (app₁ r₁′)     → r₁′ ↯ nrf←nawnf p₁
-                             ; (app₂ p₁′ r₂′) → r₂′ ↯ nrf←wnf p₂ }
+                             ; (app₁ r₁′)     → nrf←nawnf p₁ r₁′
+                             ; (app₂ p₁′ r₂′) → nrf←wnf p₂ r₂′ }
 
 
 ---------------------------------------------------------------------------------------------------------------

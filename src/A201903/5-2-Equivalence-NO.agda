@@ -96,7 +96,7 @@ module Lem-5-2-2 where
                  ; (lam p r ◅ rs)      → ¬lam⇒*var rs }
 
   ¬lam-s⇒*lam-s′ : ∀ {n s} {e : Tm (suc n)} {s′ e′} → s ≢ s′ → ¬ (lam s e ⇒* lam s′ e′)
-  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε                   → refl ↯ s≢s′
+  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε                   → s≢s′ refl
                            ; (cbn-lam ¬p r ◅ rs) → ¬lam-s⇒*lam-s′ s≢s′ rs
                            ; (lam p r ◅ rs)      → ¬lam-s⇒*lam-s′ s≢s′ rs }
 

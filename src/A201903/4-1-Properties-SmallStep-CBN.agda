@@ -49,7 +49,7 @@ whnf←nrf p       with rf? _
 nrf←naxnf : ∀ {n} {e : Tm n} → NAXNF e → NRF e
 nrf←naxnf var      = λ ()
 nrf←naxnf (app p₁) = λ { applam    → case p₁ of λ ()
-                        ; (app₁ r₁) → r₁ ↯ nrf←naxnf p₁ }
+                        ; (app₁ r₁) → nrf←naxnf p₁ r₁ }
 
 nrf←whnf : ∀ {n} {e : Tm n} → WHNF e → NRF e
 nrf←whnf lam      = λ ()

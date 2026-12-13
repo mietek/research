@@ -33,7 +33,7 @@ module Lem-5-8-1 where
 
   hs←hno : ∀ {n} {e : Tm n} {e′} → ¬ HNF e → e HNO.⇒ e′ → e HS.⇒ e′
   hs←hno ¬p (HNO.applam p₁)    = HS.applam p₁
-  hs←hno ¬p (HNO.lam r)        = HS.lam (hs←hno (λ p → lam p ↯ ¬p) r)
+  hs←hno ¬p (HNO.lam r)        = HS.lam (hs←hno (λ p → ¬p (lam p)) r)
   hs←hno ¬p (HNO.app₁ₐ ¬p₁ r₁) = HS.app₁ (HS.lam (hs←hno ¬p₁ r₁))
   hs←hno ¬p (HNO.app₁ p₁ r₁)   with hnf? _
   ... | no ¬p₁′                 = HS.app₁ (hs←hno ¬p₁′ r₁)
@@ -85,7 +85,7 @@ module Lem-5-8-2 where
   ¬lam⇒*var = λ { (lam p r ◅ rs)  → ¬lam⇒*var rs }
 
   ¬lam-s⇒*lam-s′ : ∀ {n s} {e : Tm (suc n)} {s′ e′} → s ≢ s′ → ¬ (lam s e ⇒* lam s′ e′)
-  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε              → refl ↯ s≢s′
+  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε              → s≢s′ refl
                            ; (lam p r ◅ rs) → ¬lam-s⇒*lam-s′ s≢s′ rs }
 
   ¬lam⇒*app : ∀ {n s} {e : Tm (suc n)} {e₁ e₂} → ¬ (lam s e ⇒* app e₁ e₂)

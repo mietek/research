@@ -66,20 +66,20 @@ mutual
   nf? : Decidable NF
   nf? (var s x)         = yes (nf var)
   nf? (lam s e)         with nf? e
-  ... | no ¬p           = no λ { (lam p) → p ↯ ¬p
+  ... | no ¬p           = no λ { (lam p) → ¬p p
                                ; (nf ()) }
   ... | yes p           = yes (lam p)
   nf? (app e₁ e₂)       with nanf? e₁ | nf? e₂
-  ... | no ¬p₁ | _      = no λ { (nf (app p₁ p₂)) → p₁ ↯ ¬p₁ }
-  ... | yes p₁ | no ¬p₂ = no λ { (nf (app p₁ p₂)) → p₂ ↯ ¬p₂ }
+  ... | no ¬p₁ | _      = no λ { (nf (app p₁ _)) → ¬p₁ p₁ }
+  ... | yes p₁ | no ¬p₂ = no λ { (nf (app _ p₂)) → ¬p₂ p₂ }
   ... | yes p₁ | yes p₂ = yes (nf (app p₁ p₂))
 
   nanf? : Decidable NANF
   nanf? (var s x)       = yes var
   nanf? (lam s e)       = no λ ()
   nanf? (app e₁ e₂)     with nanf? e₁ | nf? e₂
-  ... | no ¬p₁ | _      = no λ { (app p₁ p₂) → p₁ ↯ ¬p₁ }
-  ... | yes p₁ | no ¬p₂ = no λ { (app p₁ p₂) → p₂ ↯ ¬p₂ }
+  ... | no ¬p₁ | _      = no λ { (app p₁ _) → ¬p₁ p₁ }
+  ... | yes p₁ | no ¬p₂ = no λ { (app _ p₂) → ¬p₂ p₂ }
   ... | yes p₁ | yes p₂ = yes (app p₁ p₂)
 
 
@@ -132,16 +132,16 @@ mutual
   wnf? (var s x)        = yes (wnf var)
   wnf? (lam s e)        = yes lam
   wnf? (app e₁ e₂)      with nawnf? e₁ | wnf? e₂
-  ... | no ¬p₁ | _      = no λ { (wnf (app p₁ p₂)) → p₁ ↯ ¬p₁ }
-  ... | yes p₁ | no ¬p₂ = no λ { (wnf (app p₁ p₂)) → p₂ ↯ ¬p₂ }
+  ... | no ¬p₁ | _      = no λ { (wnf (app p₁ _)) → ¬p₁ p₁ }
+  ... | yes p₁ | no ¬p₂ = no λ { (wnf (app _ p₂)) → ¬p₂ p₂ }
   ... | yes p₁ | yes p₂ = yes (wnf (app p₁ p₂))
 
   nawnf? : Decidable NAWNF
   nawnf? (var s x)      = yes var
   nawnf? (lam s e)      = no λ ()
   nawnf? (app e₁ e₂)    with nawnf? e₁ | wnf? e₂
-  ... | no ¬p₁ | _      = no λ { (app p₁ p₂) → p₁ ↯ ¬p₁ }
-  ... | yes p₁ | no ¬p₂ = no λ { (app p₁ p₂) → p₂ ↯ ¬p₂ }
+  ... | no ¬p₁ | _      = no λ { (app p₁ _) → ¬p₁ p₁ }
+  ... | yes p₁ | no ¬p₂ = no λ { (app _ p₂) → ¬p₂ p₂ }
   ... | yes p₁ | yes p₂ = yes (app p₁ p₂)
 
 
@@ -182,7 +182,7 @@ naxnf? : Decidable NAXNF
 naxnf? (var s x)   = yes var
 naxnf? (lam s e)   = no λ ()
 naxnf? (app e₁ e₂) with naxnf? e₁
-... | no ¬p₁       = no λ { (app p₁) → p₁ ↯ ¬p₁ }
+... | no ¬p₁       = no λ { (app p₁) → ¬p₁ p₁ }
 ... | yes p₁       = yes (app p₁)
 
 
@@ -212,11 +212,11 @@ hnf←nf (nf p)  = hnf (naxnf←nanf p)
 hnf? : Decidable HNF
 hnf? (var s x)   = yes (hnf var)
 hnf? (lam s e)   with hnf? e
-... | no ¬p      = no λ { (lam p) → p ↯ ¬p
+... | no ¬p      = no λ { (lam p) → ¬p p
                         ; (hnf ()) }
 ... | yes p      = yes (lam p)
 hnf? (app e₁ e₂) with naxnf? e₁
-... | no ¬p₁     = no λ { (hnf (app p₁)) → p₁ ↯ ¬p₁ }
+... | no ¬p₁     = no λ { (hnf (app p₁)) → ¬p₁ p₁ }
 ... | yes p₁     = yes (hnf (app p₁))
 
 
@@ -251,7 +251,7 @@ whnf? : Decidable WHNF
 whnf? (var s x)   = yes (whnf var)
 whnf? (lam s e)   = yes lam
 whnf? (app e₁ e₂) with naxnf? e₁
-... | no ¬p₁      = no λ { (whnf (app p₁)) → p₁ ↯ ¬p₁ }
+... | no ¬p₁      = no λ { (whnf (app p₁)) → ¬p₁ p₁ }
 ... | yes p₁      = yes (whnf (app p₁))
 
 
