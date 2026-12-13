@@ -341,7 +341,7 @@ module RESL where
   ... | inj₁ r              = inj₁ (scopeCheckerError r)
   ... | inj₂ e″             = inj₂ e″
 
-  eval : ∀ {n} → Tm n → Colist (Tm n) ∞
+  eval : ∀ {n} → Tm n → Colist (Tm n)
   eval = NO.trace ∘ NO.eval
 
   accString : List Char → String
@@ -363,7 +363,7 @@ module RESL where
     loopNewline a .on c    = go (loop (c ∷ '\n' ∷ a))
     loopNewline a .done    = echoGoodbye ▻ stop
 
-    loopContinueEval : ∀ {n} → Colist (Tm n) ∞ → Machine Char Action
+    loopContinueEval : ∀ {n} → Colist (Tm n) → Machine Char Action
     loopContinueEval es .on 'y'  = process (splitAt evalLimit es)
     loopContinueEval es .on 'n'  = echoNewline ▻ echoPrompt ▻ go (loop [])
     loopContinueEval es .on ' '  = go (loopContinueEval es)
@@ -373,7 +373,7 @@ module RESL where
     loopContinueEval es .on c    = echoContinue ▻ go (loopContinueEval es)
     loopContinueEval es .done    = echoGoodbye ▻ stop
 
-    process : ∀ {n} → List (Tm n) × Colist (Tm n) ∞ → Results Char Action
+    process : ∀ {n} → List (Tm n) × Colist (Tm n) → Results Char Action
     process ((e ∷ es) , es′) = echoTm e ▻ process (es , es′)
     process ([] , [])        = echoNewline ▻ echoPrompt ▻ go (loop [])
     process ([] , es′)       = echoContinue ▻ go (loopContinueEval es′)

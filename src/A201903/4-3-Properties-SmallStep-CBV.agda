@@ -33,7 +33,7 @@ rf? (app e₁ e₂)                   with rf? e₁ | rf? e₂
 --
 -- Every term has a potentially-infinite sequence of SS-CBV reductions that may terminate at a WNF
 
-eval : ∀ {n i} (e : Tm n) → e ᶜᵒ⇓[ WNF ]⟨ i ⟩
+eval : ∀ {n} (e : Tm n) → e ᶜᵒ⇓[ WNF ]
 eval e            with rf? e
 ... | yës (_ , r) = r ◅ λ where .force → eval _
 ... | nö p        = ε p

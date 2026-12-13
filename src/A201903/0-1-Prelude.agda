@@ -13,12 +13,6 @@ open import Codata.Musical.Costring public
 open import Codata.Musical.Notation public
   using (♯_ ; ♭)
 
-open import Codata.Sized.Colist public
-  using (Colist ; [] ; _∷_)
-
-open import Codata.Sized.Thunk public
-  using (Thunk ; force)
-
 open import Data.Char public
   using (Char)
 
@@ -90,9 +84,6 @@ open import Relation.Nullary.Negation public
 open import Relation.Unary public
   using (Pred)
 
-open import Size public
-  using (Size ; Size<_ ; ∞)
-
 
 ---------------------------------------------------------------------------------------------------------------
 --
@@ -119,9 +110,22 @@ Rel₀ A = Rel A _
 
 ---------------------------------------------------------------------------------------------------------------
 --
--- Codata.Colist extras
+-- Colists
 
-splitAt : ∀ {a} {A : Set a} → Nat → Colist A ∞ → List A × Colist A ∞
+mutual
+  infixr 5 _∷_
+  data Colist {a} (A : Set a) : Set a where
+    []  : Colist A
+    _∷_ : A → ∞Colist A → Colist A
+
+  record ∞Colist {a} (A : Set a) : Set a where
+    coinductive
+    field
+      force : Colist A
+
+open ∞Colist public
+
+splitAt : ∀ {a} {A : Set a} → Nat → Colist A → List A × Colist A
 splitAt zero    xs       = [] , xs
 splitAt (suc n) []       = [] , []
 splitAt (suc n) (x ∷ xs) with splitAt n (xs .force)

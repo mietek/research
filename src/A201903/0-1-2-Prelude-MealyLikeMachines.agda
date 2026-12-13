@@ -7,7 +7,7 @@
 module A201903.0-1-2-Prelude-MealyLikeMachines where
 
 open import A201903.0-1-Prelude
-open import A201903.0-1-1-Prelude-StutteringColists using (Cocolist ; [] ; -∷_ ; _∷_)
+open import A201903.0-1-1-Prelude-StutteringColists using (Cocolist ; [] ; -∷_ ; _∷_ ; force)
 
 
 ---------------------------------------------------------------------------------------------------------------
@@ -102,15 +102,15 @@ run m (x ∷ xs) = process (m .on x)
         process (go m′)  = run m′ xs
         process stop     = []
 
-cocorun : ∀ {a b i} {A : Set a} {B : Set b} → Machine A B → Cocolist A i → Cocolist B i
-cocorun         m []       = process (m .done)
-  where process : Results _ _ → Cocolist _ _
+cocorun : ∀ {a b} {A : Set a} {B : Set b} → Machine A B → Cocolist A → Cocolist B
+cocorun m []       = process (m .done)
+  where process : Results _ _ → Cocolist _
         process (y ▻ rs) = y ∷ λ where .force → process rs
         process (go m′)  = []
         process stop     = []
-cocorun         m (-∷ xs)  = -∷ λ where .force → cocorun m (xs .force)
-cocorun {i = i} m (x ∷ xs) = process (m .on x)
-  where process : Results _ _ → Cocolist _ i
+cocorun m (-∷ xs)  = -∷ λ where .force → cocorun m (xs .force)
+cocorun m (x ∷ xs) = process (m .on x)
+  where process : Results _ _ → Cocolist _
         process (y ▻ rs) = y ∷ λ where .force → process rs
         process (go m′)  = -∷ λ where .force → cocorun m′ (xs .force)
         process stop     = []

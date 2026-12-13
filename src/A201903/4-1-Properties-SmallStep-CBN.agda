@@ -31,7 +31,7 @@ rf? (app e₁ e₂)    with rf? e₁
 --
 -- Every term has a potentially-infinite sequence of SS-CBN reductions that may terminate at a WHNF
 
-eval : ∀ {n i} (e : Tm n) → e ᶜᵒ⇓[ WHNF ]⟨ i ⟩
+eval : ∀ {n} (e : Tm n) → e ᶜᵒ⇓[ WHNF ]
 eval e            with rf? e
 ... | yës (_ , r) = r ◅ λ where .force → eval _
 ... | nö p        = ε p

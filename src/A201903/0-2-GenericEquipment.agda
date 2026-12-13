@@ -64,17 +64,25 @@ module DerivedEquipment (_⇒_ : ∀ {n} → Rel₀ (Tm n)) where
   _⇓[_] : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Set
   e ⇓[ P ] = ∃ λ e′ → e ⇓[ P ] e′
 
-  -- Coinductive evaluation/potential termination, indexed by value predicate and size
-  data _ᶜᵒ⇓[_]⟨_⟩ : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Size → Set₁ where
-    ε   : ∀ {n i} {P : ∀ {n} → Pred₀ (Tm n)} {e : Tm n} →
-          P e →
-          e ᶜᵒ⇓[ P ]⟨ i ⟩
+  -- Coinductive evaluation/potential termination, indexed by value predicate
+  mutual
+    data _ᶜᵒ⇓[_] : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Set₁ where
+      ε   : ∀ {n} {P : ∀ {n} → Pred₀ (Tm n)} {e : Tm n} →
+              P e →
+              e ᶜᵒ⇓[ P ]
 
-    _◅_ : ∀ {n i} {P : ∀ {n} → Pred₀ (Tm n)} {e : Tm n} {e′} →
-          e ⇒ e′ → Thunk (e′ ᶜᵒ⇓[ P ]⟨_⟩) i →
-          e ᶜᵒ⇓[ P ]⟨ i ⟩
+      _◅_ : ∀ {n} {P : ∀ {n} → Pred₀ (Tm n)} {e : Tm n} {e′} →
+              e ⇒ e′ → e′ ∞ᶜᵒ⇓[ P ] →
+              e ᶜᵒ⇓[ P ]
 
-  trace : ∀ {n i} {P : ∀ {n} → Pred₀ (Tm n)} {e : Tm n} → e ᶜᵒ⇓[ P ]⟨ i ⟩ → Colist (Tm n) i
+    record _∞ᶜᵒ⇓[_] {n} (e : Tm n) (P : ∀ {n} → Pred₀ (Tm n)) : Set₁ where
+      coinductive
+      field
+        force : e ᶜᵒ⇓[ P ]
+
+  open _∞ᶜᵒ⇓[_] public
+
+  trace : ∀ {n} {P : ∀ {n} → Pred₀ (Tm n)} {e : Tm n} → e ᶜᵒ⇓[ P ] → Colist (Tm n)
   trace (ε {e = e} p)      = e ∷ λ where .force → []
   trace (_◅_ {e = e} r rs) = e ∷ λ where .force → trace (rs .force)
 

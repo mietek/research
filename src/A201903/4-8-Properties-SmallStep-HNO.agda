@@ -68,7 +68,7 @@ rf? (app e₁ e₂) | nö (nf p₁)            | nö p₂                = nö (
 --
 -- Every term has a potentially-infinite sequence of SS-HNO reductions that may terminate at a NF
 
-eval : ∀ {n i} (e : Tm n) → e ᶜᵒ⇓[ NF ]⟨ i ⟩
+eval : ∀ {n} (e : Tm n) → e ᶜᵒ⇓[ NF ]
 eval e            with rf? e
 ... | yës (_ , r) = r ◅ λ where .force → eval _
 ... | nö p        = ε p

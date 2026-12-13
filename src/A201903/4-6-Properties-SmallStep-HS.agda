@@ -33,7 +33,7 @@ rf? (app e₁ e₂)    with rf? e₁
 --
 -- Every term has a potentially-infinite sequence of SS-HS reductions that may terminate at a HNF
 
-eval : ∀ {n i} (e : Tm n) → e ᶜᵒ⇓[ HNF ]⟨ i ⟩
+eval : ∀ {n} (e : Tm n) → e ᶜᵒ⇓[ HNF ]
 eval e            with rf? e
 ... | yës (_ , r) = r ◅ λ where .force → eval _
 ... | nö p        = ε p
