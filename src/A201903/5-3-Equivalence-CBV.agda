@@ -19,44 +19,22 @@ import A201903.4-3-Properties-SmallStep-CBV as SS-CBV
 
 ---------------------------------------------------------------------------------------------------------------
 --
--- Lemma 5.3.1.  SS-CBV to WHNF implies BS-CBV
+-- Lemma 5.3.1.  SS-CBV to WNF implies BS-CBV
 
 module Lem-5-3-1 where
   open SS-CBV
   open BS-CBV
 
-  rev-app* : ∀ {n i} {e₁ e₂ : Tm n} {e′} →
-             app e₁ e₂ ⇒*⟨ i ⟩ e′ → WNF e′ →
-             (∃³ λ s e₁′ e₂′ →
-               e₁ ⇒*⟨ i ⟩ lam s e₁′ × e₂ ⇒*⟨ i ⟩ e₂′ × WNF e₂′ × e₁′ [ e₂′ ] ⇒*⟨ i ⟩ e′) ⊎
-             (∃² λ e₁′ e₂′ →
-               e₁ ⇒*⟨ i ⟩ e₁′ × NAWNF e₁′ × e₂ ⇒*⟨ i ⟩ e₂′ × WNF e₂′ × app e₁′ e₂′ ≡ e′)
-  rev-app* ε                      (wnf (app p₁ p₂)) = inj₂ (_ , ε , p₁ , ε , p₂ , refl)
-  rev-app* (applam p₂ ◅ rs)       p′                = inj₁ (_ , ε , ε , p₂ , rs)
-  rev-app* (app₁ r₁ ◅ rs)         p′                with rev-app* rs p′
-  ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)            = inj₁ (_ , r₁ ◅ rs₁ , rs₂ , p₂′ , rs′)
-  ... | inj₂ (_ , rs₁ , p₁′ , rs₂ , p₂′ , refl)     = inj₂ (_ , r₁ ◅ rs₁ , p₁′ , rs₂ , p₂′ , refl)
-  rev-app* (app₂ p₁ r₂ ◅ rs)      p′                with rev-app* rs p′
-  ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)            = inj₁ (_ , rs₁ , r₂ ◅ rs₂ , p₂′ , rs′)
-  ... | inj₂ (_ , rs₁ , p₁′ , rs₂ , p₂′ , refl)     = inj₂ (_ , rs₁ , p₁′ , r₂ ◅ rs₂ , p₂′ , refl)
+  bs←ss|bs : ∀ {n} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⟱ e″ → e ⟱ e″
+  bs←ss|bs (applam p₂) r                 = applam lam (refl-⟱ p₂) r
+  bs←ss|bs (app₁ r₁)   (applam r₁′ r₂ r) = applam (bs←ss|bs r₁ r₁′) r₂ r
+  bs←ss|bs (app₁ r₁)   (app r₁′ p₁′ r₂)  = app (bs←ss|bs r₁ r₁′) p₁′ r₂
+  bs←ss|bs (app₂ _ r₂) (applam r₁ r₂′ r) = applam r₁ (bs←ss|bs r₂ r₂′) r
+  bs←ss|bs (app₂ _ r₂) (app r₁ p₁′ r₂′)  = app r₁ p₁′ (bs←ss|bs r₂ r₂′)
 
-  mutual
-    bs←ss : ∀ {n i} {e : Tm n} {e′} → e ⇒*⟨ i ⟩ e′ → WNF e′ → e ⟱ e′
-    bs←ss ε        p′ = refl-⟱ p′
-    bs←ss (r ◅ rs) p′ = bs←ss′ r rs p′
-
-    bs←ss′ : ∀ {n i} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⇒*⟨ i ⟩ e″ → WNF e″ → e ⟱ e″
-    bs←ss′ (applam p₂)  rs p″                    = applam lam (refl-⟱ p₂) (bs←ss rs p″)
-    bs←ss′ (app₁ r₁)    rs p″                    with rev-app* rs p″
-    ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)        = applam (bs←ss′ r₁ rs₁ lam) (bs←ss rs₂ p₂′)
-                                                           (bs←ss rs′ p″)
-    ... | inj₂ (_ , rs₁ , p₁′ , rs₂ , p₂′ , refl) = app (bs←ss′ r₁ rs₁ (wnf p₁′)) (na←nawnf p₁′)
-                                                        (bs←ss rs₂ p₂′)
-    bs←ss′ (app₂ p₁ r₂) rs p″                    with rev-app* rs p″
-    ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)        = applam (bs←ss rs₁ lam) (bs←ss′ r₂ rs₂ p₂′)
-                                                           (bs←ss rs′ p″)
-    ... | inj₂ (_ , rs₁ , p₁′ , rs₂ , p₂′ , refl) = app (bs←ss rs₁ (wnf p₁′)) (na←nawnf p₁′)
-                                                        (bs←ss′ r₂ rs₂ p₂′)
+  bs←ss : ∀ {n} {e : Tm n} {e′} → e ⇒* e′ → WNF e′ → e ⟱ e′
+  bs←ss ε        p′ = refl-⟱ p′
+  bs←ss (r ◅ rs) p′ = bs←ss|bs r (bs←ss rs p′)
 
 
 ---------------------------------------------------------------------------------------------------------------

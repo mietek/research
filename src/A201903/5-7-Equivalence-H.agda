@@ -73,62 +73,16 @@ module Lem-5-7-2 where
   open BS-H₂
   open SS-H₂
 
-  rev-lam* : ∀ {n i s} {e : Tm (suc n)} {e′} → WHNF e → lam s e ⇒*⟨ i ⟩ lam s e′ → e ⇒*⟨ i ⟩ e′
-  rev-lam* p ε                   = ε
-  rev-lam* p (cbn-lam ¬p r ◅ rs) = p ↯ ¬p
-  rev-lam* p (lam p′ r ◅ rs)     = r ◅ rev-lam* (whnf-⇒ r) rs
+  bs←ss|bs : ∀ {n} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⟱ e″ → e ⟱ e″
+  bs←ss|bs (cbn-lam _ r) (lam r′ r″) = lam (Lem-5-1-1.bs←ss|bs r r′) r″
+  bs←ss|bs (lam p r)     (lam r′ r″) with Lem-5-1-2.ss←bs r′
+  ... | ε                               = lam (BS-CBN.refl-⟱ p) (bs←ss|bs r r″)
+  ... | r‴ ◅ _                          = r‴ ↯ SS-CBN.nrf←whnf (whnf-⇒ r)
+  bs←ss|bs (app₁ p₁ r₁)  _           = r₁ ↯ nrf←naxnf p₁
 
-  rev-cbn-lam* : ∀ {n i s} {e : Tm (suc n)} {e′} →
-                 lam s e ⇒*⟨ i ⟩ lam s e′ → HNF e′ →
-                 (∃ λ e″ →
-                   e SS.CBN.⇒*⟨ i ⟩ e″ × WHNF e″ × e″ ⇒* e′)
-  rev-cbn-lam* ε                   p′ = _ , ε , whnf←hnf p′ , ε
-  rev-cbn-lam* (cbn-lam ¬p r ◅ rs) p′ with rev-cbn-lam* rs p′
-  ... | _ , rs′ , p″ , rs″            = _ , r ◅ rs′ , p″ , rs″
-  rev-cbn-lam* (lam p r ◅ rs)      p′ = _ , ε , p , r ◅ rev-lam* (whnf-⇒ r) rs
-
-  ¬lam⇒*var : ∀ {n s} {e : Tm (suc n)} {s′ x} → ¬ (lam s e ⇒* var s′ x)
-  ¬lam⇒*var = λ { (cbn-lam ¬p r ◅ rs) → ¬lam⇒*var rs
-                 ; (lam p r ◅ rs)      → ¬lam⇒*var rs }
-
-  ¬lam-s⇒*lam-s′ : ∀ {n s} {e : Tm (suc n)} {s′ e′} → s ≢ s′ → ¬ (lam s e ⇒* lam s′ e′)
-  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε                   → s≢s′ refl
-                           ; (cbn-lam ¬p r ◅ rs) → ¬lam-s⇒*lam-s′ s≢s′ rs
-                           ; (lam p r ◅ rs)      → ¬lam-s⇒*lam-s′ s≢s′ rs }
-
-  ¬lam⇒*app : ∀ {n s} {e : Tm (suc n)} {e₁ e₂} → ¬ (lam s e ⇒* app e₁ e₂)
-  ¬lam⇒*app = λ { (cbn-lam ¬p r ◅ rs) → ¬lam⇒*app rs
-                 ; (lam p r ◅ rs)      → ¬lam⇒*app rs }
-
-  rev-app₁* : ∀ {n i} {e₁ e₂ : Tm n} {e′} →
-              app e₁ e₂ ⇒*⟨ i ⟩ e′ → HNF e′ →
-              (∃ λ e₁′ →
-                e₁ ⇒*⟨ i ⟩ e₁′ × NAXNF e₁′ × app e₁′ e₂ ≡ e′)
-  rev-app₁* ε                 (hnf (app p₁′)) = _ , ε , p₁′ , refl
-  rev-app₁* (app₁ p₁ r₁ ◅ rs) p′              with rev-app₁* rs p′
-  ... | _ , rs₁ , p₁′ , refl                  = _ , r₁ ◅ rs₁ , p₁′ , refl
-
-  mutual
-    bs←ss : ∀ {n i} {e : Tm n} {e′} → e ⇒*⟨ i ⟩ e′ → HNF e′ → e ⟱ e′
-    bs←ss ε        p′ = refl-⟱ p′
-    bs←ss (r ◅ rs) p′ = bs←ss′ r rs p′
-
-    bs←ss′ : ∀ {n i} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⇒*⟨ i ⟩ e″ → HNF e″ → e ⟱ e″
-    bs←ss′ (cbn-lam {s = s} ¬p r) rs (lam {s = s′} p″) with s ≟ s′
-    ... | no s≢s′                                       = rs ↯ ¬lam-s⇒*lam-s′ s≢s′
-    ... | yes refl                                      with rev-cbn-lam* rs p″
-    ... | _ , rs′ , p′ , rs″                            = lam (Lem-5-1-1.bs←ss′ r rs′ p′)
-                                                              (bs←ss rs″ p″)
-    bs←ss′ (cbn-lam ¬p r)         rs (hnf var)         = rs ↯ ¬lam⇒*var
-    bs←ss′ (cbn-lam ¬p r)         rs (hnf (app _))     = rs ↯ ¬lam⇒*app
-    bs←ss′ (lam {s = s} p r)      rs (lam {s = s′} p″) with s ≟ s′
-    ... | no s≢s′                                       = rs ↯ ¬lam-s⇒*lam-s′ s≢s′
-    ... | yes refl                                      = lam (BS-CBN.refl-⟱ p)
-                                                              (bs←ss′ r (rev-lam* (whnf-⇒ r) rs) p″)
-    bs←ss′ (lam p r)              rs (hnf var)         = rs ↯ ¬lam⇒*var
-    bs←ss′ (lam p r)              rs (hnf (app _))     = rs ↯ ¬lam⇒*app
-    bs←ss′ (app₁ p₁ r₁)           rs p″                with rev-app₁* rs p″
-    ... | _ , rs₁ , p₁′ , refl                          = app p₁ (bs←ss′ r₁ rs₁ (hnf p₁′))
+  bs←ss : ∀ {n} {e : Tm n} {e′} → e ⇒* e′ → HNF e′ → e ⟱ e′
+  bs←ss ε        p′ = refl-⟱ p′
+  bs←ss (r ◅ rs) p′ = bs←ss|bs r (bs←ss rs p′)
 
 
 ---------------------------------------------------------------------------------------------------------------

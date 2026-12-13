@@ -25,47 +25,15 @@ module Lem-5-6-1 where
   open SS-HS
   open BS-HS
 
-  rev-lam* : ∀ {n i s} {e : Tm (suc n)} {e′} → lam s e ⇒*⟨ i ⟩ lam s e′ → e ⇒*⟨ i ⟩ e′
-  rev-lam* ε            = ε
-  rev-lam* (lam r ◅ rs) = r ◅ rev-lam* rs
+  bs←ss|bs : ∀ {n} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⟱ e″ → e ⟱ e″
+  bs←ss|bs (applam p₁) r′             = applam (refl-⟱ (lam p₁)) r′
+  bs←ss|bs (lam r)     (lam r′)       = lam (bs←ss|bs r r′)
+  bs←ss|bs (app₁ r₁)   (applam r₁′ r) = applam (bs←ss|bs r₁ r₁′) r
+  bs←ss|bs (app₁ r₁)   (app r₁′ p₁′)  = app (bs←ss|bs r₁ r₁′) p₁′
 
-  ¬lam⇒*var : ∀ {n s} {e : Tm (suc n)} {s′ x} → ¬ (lam s e ⇒* var s′ x)
-  ¬lam⇒*var = λ { (lam r ◅ rs) → ¬lam⇒*var rs }
-
-  ¬lam-s⇒*lam-s′ : ∀ {n s} {e : Tm (suc n)} {s′ e′} → s ≢ s′ → ¬ (lam s e ⇒* lam s′ e′)
-  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε            → s≢s′ refl
-                           ; (lam r ◅ rs) → ¬lam-s⇒*lam-s′ s≢s′ rs }
-
-  ¬lam⇒*app : ∀ {n s} {e : Tm (suc n)} {e₁ e₂} → ¬ (lam s e ⇒* app e₁ e₂)
-  ¬lam⇒*app = λ { (lam r ◅ rs) → ¬lam⇒*app rs }
-
-  rev-app₁* : ∀ {n i} {e₁ e₂ : Tm n} {e′} →
-              app e₁ e₂ ⇒*⟨ i ⟩ e′ → HNF e′ →
-              (∃² λ s e₁′ →
-                e₁ ⇒*⟨ i ⟩ lam s e₁′ × HNF e₁′ × e₁′ [ e₂ ] ⇒*⟨ i ⟩ e′) ⊎
-              (∃ λ e₁′ →
-                e₁ ⇒*⟨ i ⟩ e₁′ × NAXNF e₁′ × app e₁′ e₂ ≡ e′)
-  rev-app₁* ε                (hnf (app p₁)) = inj₂ (_ , ε , p₁ , refl)
-  rev-app₁* (applam p₁ ◅ rs) p′             = inj₁ (_ , ε , p₁ , rs)
-  rev-app₁* (app₁ r₁ ◅ rs)   p′             with rev-app₁* rs p′
-  ... | inj₁ (_ , rs₁ , p₁′ , rs′)          = inj₁ (_ , r₁ ◅ rs₁ , p₁′ , rs′)
-  ... | inj₂ (_ , rs₁ , p₁′ , refl)         = inj₂ (_ , r₁ ◅ rs₁ , p₁′ , refl)
-
-  mutual
-    bs←ss : ∀ {n i} {e : Tm n} {e′} → e ⇒*⟨ i ⟩ e′ → HNF e′ → e ⟱ e′
-    bs←ss ε        p′ = refl-⟱ p′
-    bs←ss (r ◅ rs) p′ = bs←ss′ r rs p′
-
-    bs←ss′ : ∀ {n i} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⇒*⟨ i ⟩ e″ → HNF e″ → e ⟱ e″
-    bs←ss′ (applam p₁)     rs p″                = applam (refl-⟱ (lam p₁)) (bs←ss rs p″)
-    bs←ss′ (lam {s = s} r) rs (lam {s = s′} p″) with s ≟ s′
-    ... | no s≢s′                                = rs ↯ ¬lam-s⇒*lam-s′ s≢s′
-    ... | yes refl                               = lam (bs←ss′ r (rev-lam* rs) p″)
-    bs←ss′ (lam r)         rs (hnf var)         = rs ↯ ¬lam⇒*var
-    bs←ss′ (lam r)         rs (hnf (app _))     = rs ↯ ¬lam⇒*app
-    bs←ss′ (app₁ r₁)       rs p″                with rev-app₁* rs p″
-    ... | inj₁ (_ , rs₁ , p₁′ , rs′)             = applam (bs←ss′ r₁ rs₁ (lam p₁′)) (bs←ss rs′ p″)
-    ... | inj₂ (_ , rs₁ , p₁′ , refl)            = app (bs←ss′ r₁ rs₁ (hnf p₁′)) (na←naxnf p₁′)
+  bs←ss : ∀ {n} {e : Tm n} {e′} → e ⇒* e′ → HNF e′ → e ⟱ e′
+  bs←ss ε        p′ = refl-⟱ p′
+  bs←ss (r ◅ rs) p′ = bs←ss|bs r (bs←ss rs p′)
 
 
 ---------------------------------------------------------------------------------------------------------------

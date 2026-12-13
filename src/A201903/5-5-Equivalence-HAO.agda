@@ -28,111 +28,24 @@ module Lem-5-5-1 where
   open SS-HAO
   open BS-HAO
 
-  rev-lam* : ∀ {n i s} {e : Tm (suc n)} {e′} → lam s e ⇒*⟨ i ⟩ lam s e′ → e ⇒*⟨ i ⟩ e′
-  rev-lam* ε            = ε
-  rev-lam* (lam r ◅ rs) = r ◅ rev-lam* rs
+  bs←ss|bs : ∀ {n} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⟱ e″ → e ⟱ e″
+  bs←ss|bs (applam p₂)   r                    = applam BS-CBV.lam (refl-⟱ p₂) r
+  bs←ss|bs (lam r)       (lam r′)             = lam (bs←ss|bs r r′)
+  bs←ss|bs (cbv-app₁ r₁) (applam r₁′ r₂ r)    = applam (CBV.Lem-5-3-1.bs←ss|bs r₁ r₁′) r₂ r
+  bs←ss|bs (cbv-app₁ r₁) (app r₁′ p₁′ r₁″ r₂) = app (CBV.Lem-5-3-1.bs←ss|bs r₁ r₁′) p₁′ r₁″ r₂
+  bs←ss|bs (app₁ p₁ r₁)  (applam r₁′ _ _)     = case na←nawnf-cbv-⟱ (nawnf-⇒ p₁ r₁) r₁′ of λ ()
+  bs←ss|bs (app₁ p₁ r₁)  (app r₁′ _ r₁″ r₂)   with CBV.Lem-5-3-2.ss←bs r₁′
+  ... | ε                                        = app (BS-CBV.refl-⟱′ p₁) (na←nawnf p₁)
+                                                       (bs←ss|bs r₁ r₁″) r₂
+  ... | r ◅ _                                    = r ↯ SS-CBV.nrf←nawnf (nawnf-⇒ p₁ r₁)
+  bs←ss|bs (app₂ₐ r₂)    (applam r₁ r₂′ r)    = applam r₁ (bs←ss|bs r₂ r₂′) r
+  bs←ss|bs (app₂ₐ r₂)    (app BS-CBV.lam () _ _)
+  bs←ss|bs (app₂ _ r₂)   (applam r₁ r₂′ r)    = applam r₁ (bs←ss|bs r₂ r₂′) r
+  bs←ss|bs (app₂ _ r₂)   (app r₁ p₁′ r₁′ r₂′) = app r₁ p₁′ r₁′ (bs←ss|bs r₂ r₂′)
 
-  ¬lam⇒*var : ∀ {n s} {e : Tm (suc n)} {s′ x} → ¬ (lam s e ⇒* var s′ x)
-  ¬lam⇒*var = λ { (lam r ◅ rs) → ¬lam⇒*var rs }
-
-  ¬lam-s⇒*lam-s′ : ∀ {n s} {e : Tm (suc n)} {s′ e′} → s ≢ s′ → ¬ (lam s e ⇒* lam s′ e′)
-  ¬lam-s⇒*lam-s′ s≢s′ = λ { ε            → s≢s′ refl
-                           ; (lam r ◅ rs) → ¬lam-s⇒*lam-s′ s≢s′ rs }
-
-  ¬lam⇒*app : ∀ {n s} {e : Tm (suc n)} {e₁ e₂} → ¬ (lam s e ⇒* app e₁ e₂)
-  ¬lam⇒*app = λ { (lam r ◅ rs) → ¬lam⇒*app rs }
-
-  rev-app₂* : ∀ {n i} {e₁ e₂ : Tm n} {e′} →
-              NANF e₁ → app e₁ e₂ ⇒*⟨ i ⟩ e′ → NF e′ →
-              (∃ λ e₂′ →
-                e₂ ⇒*⟨ i ⟩ e₂′ × NF e₂′ × app e₁ e₂′ ≡ e′)
-  rev-app₂* p₁ ε                  (nf (app p₁′ p₂)) = _ , ε , p₂ , refl
-  rev-app₂* () (applam p₂ ◅ rs)   p′
-  rev-app₂* p₁ (cbv-app₁ r₁ ◅ rs) p′                = r₁ ↯ SS-CBV.nrf←nawnf (nawnf←nanf p₁)
-  rev-app₂* p₁ (app₁ p₁′ r₁ ◅ rs) p′                = r₁ ↯ nrf←nanf p₁
-  rev-app₂* () (app₂ₐ r₂ ◅ rs)    p′
-  rev-app₂* p₁ (app₂ p₁′ r₂ ◅ rs) p′                with rev-app₂* p₁′ rs p′
-  ... | _ , rs₂ , p₂′ , refl                        = _ , r₂ ◅ rs₂ , p₂′ , refl
-
-  rev-app₁* : ∀ {n i} {e₁ e₂ : Tm n} {e′} →
-              NAWNF e₁ → app e₁ e₂ ⇒*⟨ i ⟩ e′ → NF e′ →
-              (∃² λ e₁′ e₂′ →
-                e₁ ⇒*⟨ i ⟩ e₁′ × NANF e₁′ × e₂ ⇒*⟨ i ⟩ e₂′ × NF e₂′ × app e₁′ e₂′ ≡ e′)
-  rev-app₁* p₁ ε                  (nf (app p₁′ p₂′)) = _ , ε , p₁′ , ε , p₂′ , refl
-  rev-app₁* () (applam p₂ ◅ rs)   p′
-  rev-app₁* p₁ (cbv-app₁ r₁ ◅ rs) p′                 = r₁ ↯ SS-CBV.nrf←nawnf p₁
-  rev-app₁* p₁ (app₁ p₁′ r₁ ◅ rs) p′                 with rev-app₁* (nawnf-⇒ p₁′ r₁) rs p′
-  ... | _ , rs₁ , p₁″ , rs₂ , p₂′ , refl             = _ , r₁ ◅ rs₁ , p₁″ , rs₂ , p₂′ , refl
-  rev-app₁* () (app₂ₐ r₂ ◅ rs)    p′
-  rev-app₁* p₁ (app₂ p₁′ r₂ ◅ rs) p′                 with rev-app₂* p₁′ rs p′
-  ... | _ , rs₂ , p₂′ , refl                         = _ , ε , p₁′ , r₂ ◅ rs₂ , p₂′ , refl
-
-  rev-app* : ∀ {n i} {e₁ e₂ : Tm n} {e′} →
-             app e₁ e₂ ⇒*⟨ i ⟩ e′ → NF e′ →
-             (∃³ λ s e₁′ e₂′ →
-               e₁ SS.CBV.⇒*⟨ i ⟩ lam s e₁′ × e₂ ⇒*⟨ i ⟩ e₂′ × NF e₂′ × e₁′ [ e₂′ ] ⇒*⟨ i ⟩ e′) ⊎
-             (∃³ λ e₁′ e₁″ e₂′ →
-               e₁ SS.CBV.⇒*⟨ i ⟩ e₁′ × NAWNF e₁′ × e₁′ ⇒*⟨ i ⟩ e₁″ × NANF e₁″ ×
-               e₂ ⇒*⟨ i ⟩ e₂′ × NF e₂′ × app e₁″ e₂′ ≡ e′)
-  rev-app* ε                  (nf (app p₁ p₂)) = inj₂ (_ , ε , nawnf←nanf p₁ , ε , p₁ , ε , p₂ , refl)
-  rev-app* (applam p₂ ◅ rs)   p′               = inj₁ (_ , ε , ε , p₂ , rs)
-  rev-app* (cbv-app₁ r₁ ◅ rs) p′               with rev-app* rs p′
-  ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)
-      = inj₁ (_ , r₁ ◅ rs₁ , rs₂ , p₂′ , rs′)
-  ... | inj₂ (_ , rs₁ , p₁′ , rs₁′ , p₁″ , rs₂ , p₂′ , refl)
-      = inj₂ (_ , r₁ ◅ rs₁ , p₁′ , rs₁′ , p₁″ , rs₂ , p₂′ , refl)
-  rev-app* (app₁ p₁ r₁ ◅ rs)  p′               with rev-app₁* (nawnf-⇒ p₁ r₁) rs p′
-  ... | _ , rs₁ , p₁″ , rs₂ , p₂′ , refl
-      = inj₂ (_ , ε , p₁ , r₁ ◅ rs₁ , p₁″ , rs₂ , p₂′ , refl)
-  rev-app* (app₂ₐ r₂ ◅ rs)    p′               with rev-app* rs p′
-  ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)
-      = inj₁ (_ , rs₁ , r₂ ◅ rs₂ , p₂′ , rs′)
-  ... | inj₂ (_ , rs₁ , p₁′ , rs₁′ , p₁″ , rs₂ , p₂′ , refl)
-      = inj₂ (_ , rs₁ , p₁′ , rs₁′ , p₁″ , r₂ ◅ rs₂ , p₂′ , refl)
-  rev-app* (app₂ p₁ r₂ ◅ rs)  p′               with rev-app₂* p₁ rs p′
-  ... | _ , rs₂ , p₂′ , refl
-      = inj₂ (_ , ε , nawnf←nanf p₁ , ε , p₁ , r₂ ◅ rs₂ , p₂′ , refl)
-
-  mutual
-    bs←ss : ∀ {n i} {e : Tm n} {e′} → e ⇒*⟨ i ⟩ e′ → NF e′ → e ⟱ e′
-    bs←ss ε        p′ = refl-⟱ p′
-    bs←ss (r ◅ rs) p′ = bs←ss′ r rs p′
-
-    bs←ss′ : ∀ {n i} {e : Tm n} {e′ e″} → e ⇒ e′ → e′ ⇒*⟨ i ⟩ e″ → NF e″ → e ⟱ e″
-    bs←ss′ (applam p₂)     rs p″                              = applam (BS-CBV.refl-⟱ lam)
-                                                                      (refl-⟱ p₂)
-                                                                      (bs←ss rs p″)
-    bs←ss′ (lam {s = s} r) rs (lam {s = s′} p″)               with s ≟ s′
-    ... | no s≢s′                                              = rs ↯ ¬lam-s⇒*lam-s′ s≢s′
-    ... | yes refl                                             = lam (bs←ss′ r (rev-lam* rs) p″)
-    bs←ss′ (lam r)         rs (nf var)                        = rs ↯ ¬lam⇒*var
-    bs←ss′ (lam r)         rs (nf (app _ _))                  = rs ↯ ¬lam⇒*app
-    bs←ss′ (cbv-app₁ r₁)   rs p″                              with rev-app* rs p″
-    ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)                     = applam (CBV.Lem-5-3-1.bs←ss′ r₁ rs₁ lam)
-                                                                        (bs←ss rs₂ p₂′)
-                                                                        (bs←ss rs′ p″)
-    ... | inj₂ (_ , rs₁ , p₁′ , rs₁′ , p₁″ , rs₂ , p₂′ , refl) = app (CBV.Lem-5-3-1.bs←ss′ r₁ rs₁ (wnf p₁′))
-                                                                     (na←nawnf p₁′)
-                                                                     (bs←ss rs₁′ (nf p₁″))
-                                                                     (bs←ss rs₂ p₂′)
-    bs←ss′ (app₁ p₁ r₁)    rs p″                              with rev-app₁* (nawnf-⇒ p₁ r₁) rs p″
-    ... | _ , rs₁ , p₁′ , rs₂ , p₂′ , refl                     = app (BS-CBV.refl-⟱′ p₁)
-                                                                     (na←nawnf p₁)
-                                                                     (bs←ss′ r₁ rs₁ (nf p₁′))
-                                                                     (bs←ss rs₂ p₂′)
-    bs←ss′ (app₂ₐ r₂)      rs p″                              with rev-app* rs p″
-    ... | inj₁ (_ , rs₁ , rs₂ , p₂′ , rs′)                     = applam (CBV.Lem-5-3-1.bs←ss rs₁ lam)
-                                                                        (bs←ss′ r₂ rs₂ p₂′)
-                                                                        (bs←ss rs′ p″)
-    ... | inj₂ (_ , rs₁ , p₁′ , rs₁′ , p₁″ , rs₂ , p₂′ , refl) = app (CBV.Lem-5-3-1.bs←ss rs₁ (wnf p₁′))
-                                                                     (na←nawnf p₁′)
-                                                                     (bs←ss rs₁′ (nf p₁″))
-                                                                     (bs←ss′ r₂ rs₂ p₂′)
-    bs←ss′ (app₂ p₁ r₂)    rs p″                              with rev-app₂* p₁ rs p″
-    ... | _ , rs₂ , p₂′ , refl                                 = app (BS-CBV.refl-⟱′ (nawnf←nanf p₁))
-                                                                     (na←nanf p₁)
-                                                                     (refl-⟱′ p₁)
-                                                                     (bs←ss′ r₂ rs₂ p₂′)
+  bs←ss : ∀ {n} {e : Tm n} {e′} → e ⇒* e′ → NF e′ → e ⟱ e′
+  bs←ss ε        p′ = refl-⟱ p′
+  bs←ss (r ◅ rs) p′ = bs←ss|bs r (bs←ss rs p′)
 
 
 ---------------------------------------------------------------------------------------------------------------

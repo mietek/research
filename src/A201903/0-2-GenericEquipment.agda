@@ -50,35 +50,19 @@ module DerivedEquipment (_⇒_ : ∀ {n} → Rel₀ (Tm n)) where
   nrf←¬rf : ∀ {n} {e : Tm n} → ¬ RF e → NRF e
   nrf←¬rf p = λ r → p (_ , r)
 
-  -- Iterated small-step reduction, indexed by size
-  _⇒*⟨_⟩_ : ∀ {n} → Tm n → Size → Tm n → Set
-  e ⇒*⟨ i ⟩ e′ = (_⇒_ *⟨ i ⟩) e e′
-
   -- Iterated small-step reduction
   _⇒*_ : ∀ {n} → Rel₀ (Tm n)
-  e ⇒* e′ = e ⇒*⟨ ∞ ⟩ e′
+  _⇒*_ = _⇒_ *
 
-  -- Evaluation, indexed by value predicate and size
-  _⇓[_]⟨_⟩_ : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Size → Tm n → Set
-  e ⇓[ P ]⟨ i ⟩ e′ = e ⇒*⟨ i ⟩ e′ × P e′
+  {-# DISPLAY _* _ e e′ = e ⇒* e′ #-}
 
   -- Evaluation, indexed by value predicate
   _⇓[_]_ : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Tm n → Set
-  e ⇓[ P ] e′ = e ⇓[ P ]⟨ ∞ ⟩ e′
-
-  -- Termination, indexed by value predicate and size
-  _⇓[_]⟨_⟩ : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Size → Set
-  e ⇓[ P ]⟨ i ⟩ = ∃ λ e′ → e ⇓[ P ]⟨ i ⟩ e′
+  e ⇓[ P ] e′ = e ⇒* e′ × P e′
 
   -- Termination, indexed by value predicate
   _⇓[_] : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Set
-  e ⇓[ P ] = e ⇓[ P ]⟨ ∞ ⟩
-
-  {-# DISPLAY _*⟨_⟩ _ i e e′   = e ⇒*⟨ i ⟩ e′ #-}
-  {-# DISPLAY _*⟨_⟩ _ ∞ e e′   = e ⇒* e′ #-}
-  {-# DISPLAY _* _ e e′        = e ⇒* e′ #-}
-  {-# DISPLAY _⇓[_]⟨_⟩_ e P ∞ e′  = e ⇓[ P ] e′ #-}
-  {-# DISPLAY _⇓[_]⟨_⟩ e P ∞      = e ⇓[ P ] #-}
+  e ⇓[ P ] = ∃ λ e′ → e ⇓[ P ] e′
 
   -- Coinductive evaluation/potential termination, indexed by value predicate and size
   data _ᶜᵒ⇓[_]⟨_⟩ : ∀ {n} → Tm n → (∀ {n} → Pred₀ (Tm n)) → Size → Set₁ where
