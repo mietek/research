@@ -8,13 +8,12 @@ open import A201903.0-1-Prelude
 open import A201903.0-1-1-Prelude-StutteringColists
   using (Cocolist ; [] ; -∷_ ; _∷_ ; force ; fromColist ; map)
 open import A201903.0-1-2-Prelude-MealyLikeMachines using (cocorun)
-import A201903.0-1-3-Prelude-ForeignHandleBuffering as Foreign
 open import A201903.Interpreter
 import Codata.Musical.Colist as Colist
 open import Codata.Musical.Costring using (Costring)
 open import Codata.Musical.Notation using (♯_ ; ♭)
 import IO.Primitive.Core as Prim
-open import IO using (IO) renaming (pure to return ; bind to _>>=_)
+open import IO using (IO ; _>>_) renaming (pure to return ; bind to _>>=_)
 
 
 ---------------------------------------------------------------------------------------------------------------
@@ -60,8 +59,14 @@ mapM′ f = sequence′ ∘ map f
 --
 -- I/O handling
 
+disableBuffering : IO (Lift 0ᴸ ⊤)
+disableBuffering = do IO.hSetBuffering IO.stdout IO.noBuffering
+                      IO.hSetBuffering IO.stderr IO.noBuffering
+                      IO.hFlush IO.stdout
+                      IO.hFlush IO.stderr
+
 main : Prim.IO (Lift 0ᴸ ⊤)
-main = IO.run do _ ← ♯ Foreign.disableBuffering
+main = IO.run do _ ← ♯ disableBuffering
                  ♯ do _ ← ♯ IO.putStr "> "
                       ♯ do s ← ♯ IO.getContents
                            let ss = cocorun (RESL.loop []) (fromCostring s)

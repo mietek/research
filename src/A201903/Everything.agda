@@ -9,7 +9,6 @@ module A201903.Everything where
 open import A201903.0-1-Prelude
 open import A201903.0-1-1-Prelude-StutteringColists
 open import A201903.0-1-2-Prelude-MealyLikeMachines
-open import A201903.0-1-3-Prelude-ForeignHandleBuffering
 open import A201903.0-2-GenericEquipment
 
 open import A201903.1-1-Syntax-Terms
