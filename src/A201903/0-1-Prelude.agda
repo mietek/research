@@ -32,8 +32,8 @@ open import Data.Product public
 open import Data.String public
   using (String ; _++_)
 
-open import Data.Unit public
-  using (⊤)
+open import Data.Unit.Polymorphic public
+  using (⊤ ; tt)
 
 open import Data.String.Properties public
   using (_≟_)
@@ -51,7 +51,7 @@ open import Function public
   using (_∘_ ; case_of_ ; flip)
 
 open import Level public
-  using (Lift ; _⊔_)
+  using (_⊔_)
   renaming (0ℓ to 0ᴸ)
 
 open import Relation.Binary public
