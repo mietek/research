@@ -11,8 +11,8 @@ open import A201903.0-1-2-Prelude-MealyLikeMachines using (cocorun)
 open import A201903.Interpreter
 import Codata.Musical.Colist as Colist
 open import Codata.Musical.Costring using (Costring)
-open import Codata.Musical.Notation using (♯_ ; ♭)
-open import IO using (IO ; _>>_) renaming (pure to return ; bind to _>>=_)
+open import Codata.Musical.Notation using (∞ ; ♯_ ; ♭)
+open import IO using (IO ; bind ; seq ; _>>=_ ; _>>_) renaming (pure to return)
 
 
 ---------------------------------------------------------------------------------------------------------------
@@ -31,21 +31,22 @@ fromMusical (x Colist.∷ xs) = x ∷ λ where .force → fromMusical (♭ xs)
 fromCostring : Costring → Cocolist Char
 fromCostring = fromColist ∘ fromMusical
 
+-- In Agda 2.9.0, the stutter clauses fail guardedness checking if we η-expand `later` or omit `INLINE`.
+later : ∀ {a} {A : Set a} → ∞ (IO A) → IO A
+later = seq (♯ return tt)
+{-# INLINE later #-}
+
 sequence : ∀ {a} {A : Set a} → Cocolist (IO A) → IO (Cocolist A)
 sequence []       = return []
-sequence (-∷ as)  = do xs ← ♯ sequence (as .force)
-                       ♯ return xs
-sequence (a ∷ as) = do x ← ♯ a
-                       ♯ (do xs ← ♯ sequence (as .force)
-                             ♯ return (x ∷ λ where .force → xs))
+sequence (-∷ as)  = later (♯ sequence (as .force))
+sequence (a ∷ as) = bind (♯ a)                    λ x  → ♯
+                    bind (♯ sequence (as .force)) λ xs → ♯
+                    return (x ∷ λ where .force → xs)
 
 sequence′ : ∀ {a} {A : Set a} → Cocolist (IO A) → IO ⊤
 sequence′ []       = return tt
-sequence′ (-∷ as)  = do _ ← ♯ sequence′ (as .force)
-                        ♯ return tt
-sequence′ (a ∷ as) = do _ ← ♯ a
-                        ♯ (do _ ← ♯ sequence′ (as .force)
-                              ♯ return tt)
+sequence′ (-∷ as)  = later     (♯ sequence′ (as .force))
+sequence′ (a ∷ as) = seq (♯ a) (♯ sequence′ (as .force))
 
 mapM : ∀ {a b} {A : Set a} {B : Set b} → (A → IO B) → Cocolist A → IO (Cocolist B)
 mapM f = sequence ∘ map f
@@ -59,11 +60,11 @@ mapM′ f = sequence′ ∘ map f
 -- I/O handling
 
 main : IO.Main
-main = IO.run do _ ← ♯ disableBuffering
-                 ♯ do _ ← ♯ IO.putStr "> "
-                      ♯ do s ← ♯ IO.getContents
-                           let ss = cocorun (RESL.loop []) (fromCostring s)
-                           ♯ mapM′ (IO.putStr ∘ RESL.showAction) ss
+main = IO.run do disableBuffering
+                 IO.putStr "> "
+                 s ← IO.getContents
+                 let ss = cocorun (RESL.loop []) (fromCostring s)
+                 mapM′ (IO.putStr ∘ RESL.showAction) ss
   where
     disableBuffering : IO ⊤
     disableBuffering = do IO.hSetBuffering IO.stdout IO.noBuffering
